@@ -1,5 +1,5 @@
 <p align="center">
-<img width="250" height="250" alt="simpleSuite logo" src="https://github.com/user-attachments/assets/753aa8a3-3b44-41e4-af7a-e3dc8cd33e7f" />
+<img width="250" height="250" alt="simpleSuite logo" src="readme_assets/simplesuite-logo.png" />
 </p>
 
 <h1 align="center">simpleSuite — Self-Hosting</h1>
@@ -18,11 +18,11 @@
 
 ## What is this?
 
-This repo contains everything needed to self-host the simpleSuite ecosystem — a free, open-source alternative to hosted productivity and budgeting apps. Run your own Supabase-compatible backend (and optionally the frontends) on your own hardware with a single `docker compose up`.
+Self-host simpleBudget, simpleTracker, and simpleHome for budgeting, task tracking, and home maintenance. Run a shared Supabase-compatible backend and optionally serve the frontends from your own hardware with Docker Compose.
 
 > **Two deployment modes:**
-> - **Backend-only** — Self-host the database and API. Use the hosted frontends at [budget.simplesuite.dev](https://budget.simplesuite.dev) or [tracker.simplesuite.dev](https://tracker.simplesuite.dev).
-> - **Full stack** — Self-host everything, including the frontend served via Caddy.
+> - **Backend-only** — Self-host the database and API and connect any of the hosted frontends listed below.
+> - **Full stack** — Self-host the backend and serve one or all three frontends via Caddy.
 
 ---
 
@@ -40,7 +40,7 @@ This repo contains everything needed to self-host the simpleSuite ecosystem — 
 |-----|---------------|------------|
 | simpleBudget | [simplesuite/simplebudget](https://github.com/simplesuite/simplebudget) | [budget.simplesuite.dev](https://budget.simplesuite.dev) |
 | simpleTracker | [simplesuite/simpletracker](https://github.com/simplesuite/simpletracker) | [tracker.simplesuite.dev](https://tracker.simplesuite.dev) |
-| simpleHome | [simplesuite/simplehome](https://github.com/simplesuite/simplehome) | Optional self-hosted frontend |
+| simpleHome | [simplesuite/simplehome](https://github.com/simplesuite/simplehome) | [home.simplesuite.dev](https://home.simplesuite.dev) |
 
 All three apps share the same Supabase backend and sign-in. A single self-hosted instance supports the suite.
 
@@ -98,9 +98,10 @@ Verify everything is healthy:
 docker compose -f deploy/compose.yml ps
 ```
 
-Then open the hosted frontend and use the **Config Backend** page to enter:
-- **URL:** `http://localhost:8000` (or your server's address)
-- **Anon Key:** The `ANON_KEY` value from `deploy/.env`
+Open the hosted frontend for your app and go to its backend configuration page. In simpleHome, select **Configure Backend** on the sign-in screen.
+
+- **URL** — `http://localhost:8000` (or your server's address)
+- **Anon Key** — the `ANON_KEY` value from `deploy/.env`
 
 Each app can point at the same backend.
 
@@ -142,6 +143,9 @@ This starts:
 ---
 
 ### simpleHome
+
+Use simpleHome to log repairs, track household assets and small projects, and
+schedule maintenance reminders that appear in the app.
 
 The migration runner installs the `home_*` tables and functions into the
 shared database. Set `FRONTEND_APP=simplehome` for the single-frontend
