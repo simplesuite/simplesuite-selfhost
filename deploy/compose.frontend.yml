@@ -4,6 +4,7 @@
 # Set FRONTEND_APP in .env to choose which app to deploy:
 #   FRONTEND_APP=simplebudget  (default)
 #   FRONTEND_APP=simpletracker
+#   FRONTEND_APP=simplehome
 
 services:
   frontend:
@@ -12,6 +13,7 @@ services:
       dockerfile: Dockerfile
       args:
         FRONTEND_APP: ${FRONTEND_APP:-simplebudget}
+        SIMPLEHOME_GIT_REF: ${SIMPLEHOME_GIT_REF:-}
     environment:
       - SUPABASE_PUBLIC_URL=${SUPABASE_PUBLIC_URL}
       - ANON_KEY=${ANON_KEY}

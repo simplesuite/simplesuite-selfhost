@@ -1,10 +1,11 @@
 # SimpleSuite Self-Hosting - All Frontends
 # Usage: docker compose -f deploy/compose.yml -f deploy/compose.allfrontends.yml up -d
 #
-# Hosts both simpleBudget and simpleTracker simultaneously.
+# Hosts simpleBudget, simpleTracker, and simpleHome.
 # Ports (configurable via .env):
 #   simpleBudget: SIMPLEBUDGET_PORT (default 8080)
 #   simpleTracker: SIMPLETRACKER_PORT (default 8081)
+#   simpleHome: SIMPLEHOME_PORT (default 8082)
 
 services:
   frontend-simplebudget:
@@ -34,6 +35,23 @@ services:
       - ANON_KEY=${ANON_KEY}
     ports:
       - "${SIMPLETRACKER_PORT:-8081}:80"
+    depends_on:
+      kong:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend-simplehome:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        FRONTEND_APP: simplehome
+        SIMPLEHOME_GIT_REF: ${SIMPLEHOME_GIT_REF:-}
+    environment:
+      - SUPABASE_PUBLIC_URL=${SUPABASE_PUBLIC_URL}
+      - ANON_KEY=${ANON_KEY}
+    ports:
+      - "${SIMPLEHOME_PORT:-8082}:80"
     depends_on:
       kong:
         condition: service_healthy
