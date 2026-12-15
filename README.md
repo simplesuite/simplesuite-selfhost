@@ -170,6 +170,20 @@ root. It rolls back its test records.
 docker compose -f deploy/compose.yml exec -T postgres psql -U postgres -d postgres < deploy/tests/simplehome.sql
 ```
 
+### SimpleSuite account page
+
+The migration runner enables email synchronization and self-service data and
+account deletion for the [SimpleSuite account page](https://simplesuite.dev/account).
+Open **Backend settings** on that page before signing in. Enter your Supabase
+URL, its publishable or anon key, and the URLs for the apps you serve.
+The account page and backend must be reachable from your browser. For a local
+HTTP backend, serve the landing site locally or configure an HTTPS gateway.
+
+On an existing installation, run the migrations job described above. You can
+also run this job if you previously applied the account SQL manually. Allow the
+account page's `/account` and `/account?mode=reset` URLs in your Supabase Auth
+redirect settings for email confirmation and password reset.
+
 ## Environment Variables
 
 All config lives in `deploy/.env`. Run `generate-secrets.sh` to auto-fill secrets.
