@@ -14,6 +14,7 @@
  */
 
 import webpush from 'web-push';
+import { allowedPushEndpoint } from './pushEndpoint.js';
 import { fetchSubscriptions, fetchTasksDue, fetchTransactionsDue, removeSubscription, markNotified } from './queries.js';
 import { buildTrackerPayload, buildBudgetPayload } from './payloads.js';
 
@@ -121,8 +122,13 @@ interface Subscription {
 type SendResult = 'sent' | 'failed' | 'removed';
 
 async function sendPush(sub: Subscription, payload: string): Promise<SendResult> {
+    const endpoint = allowedPushEndpoint(sub.endpoint);
+    if (!endpoint) {
+        console.warn(`[notify-worker] Rejected push destination for subscription ${sub.recordID}`);
+        return 'failed';
+    }
     const pushSubscription: webpush.PushSubscription = {
-        endpoint: sub.endpoint,
+        endpoint,
         keys: {
             p256dh: sub.keyP256dh,
             auth: sub.keyAuth,
@@ -130,7 +136,7 @@ async function sendPush(sub: Subscription, payload: string): Promise<SendResult>
     };
 
     try {
-        await webpush.sendNotification(pushSubscription, payload);
+        await webpush.sendNotification(pushSubscription, payload, { timeout: 10_000 });
         return 'sent';
     } catch (err: any) {
         // 404 or 410 means the subscription expired or was revoked
@@ -139,7 +145,7 @@ async function sendPush(sub: Subscription, payload: string): Promise<SendResult>
             await removeSubscription(sub.recordID);
             return 'removed';
         }
-        console.error(`[notify-worker] Failed to send to ${sub.endpoint}:`, err.statusCode || err.message);
+        console.error(`[notify-worker] Failed to send subscription ${sub.recordID}:`, err.statusCode || err.code || err.name);
         return 'failed';
     }
 }

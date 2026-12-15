@@ -40,8 +40,9 @@ This repo contains everything needed to self-host the simpleSuite ecosystem — 
 |-----|---------------|------------|
 | simpleBudget | [simplesuite/simplebudget](https://github.com/simplesuite/simplebudget) | [budget.simplesuite.dev](https://budget.simplesuite.dev) |
 | simpleTracker | [simplesuite/simpletracker](https://github.com/simplesuite/simpletracker) | [tracker.simplesuite.dev](https://tracker.simplesuite.dev) |
+| simpleHome | [simplesuite/simplehome](https://github.com/simplesuite/simplehome) | Optional self-hosted frontend |
 
-Both apps share the same Supabase backend. A single self-hosted instance supports both.
+All three apps share the same Supabase backend and sign-in. A single self-hosted instance supports the suite.
 
 ---
 
@@ -60,7 +61,7 @@ cd deploy && bash scripts/generate-secrets.sh && cd ..
 docker compose -f deploy/compose.yml up -d
 
 # 4. (Optional) Start with a frontend included
-#    Set FRONTEND_APP in deploy/.env to: simplebudget or simpletracker
+#    Set FRONTEND_APP in deploy/.env to: simplebudget, simpletracker, or simplehome
 docker compose -f deploy/compose.yml -f deploy/compose.frontend.yml up -d
 ```
 
@@ -101,7 +102,7 @@ Then open the hosted frontend and use the **Config Backend** page to enter:
 - **URL:** `http://localhost:8000` (or your server's address)
 - **Anon Key:** The `ANON_KEY` value from `deploy/.env`
 
-This works for both simpleBudget and simpleTracker — they share the same backend.
+Each app can point at the same backend.
 
 ---
 
@@ -116,6 +117,7 @@ cd deploy && bash scripts/generate-secrets.sh && cd ..
 # Edit deploy/.env to set which app to deploy:
 #   FRONTEND_APP=simplebudget   (default)
 #   FRONTEND_APP=simpletracker
+#   FRONTEND_APP=simplehome
 
 docker compose -f deploy/compose.yml -f deploy/compose.frontend.yml up -d
 ```
@@ -124,9 +126,9 @@ Open **http://localhost:8080** in your browser.
 
 The frontend container clones the latest source from the selected app's repo, builds it, and serves it via Caddy. The `config.js` is auto-generated from your `.env` values at container startup — no manual configuration needed.
 
-### Hosting Both Frontends
+### Hosting All Frontends
 
-To self-host both apps simultaneously, use the all-frontends compose file:
+To self-host all three apps simultaneously, use the all-frontends compose file:
 
 ```bash
 docker compose -f deploy/compose.yml -f deploy/compose.allfrontends.yml up -d
@@ -135,8 +137,34 @@ docker compose -f deploy/compose.yml -f deploy/compose.allfrontends.yml up -d
 This starts:
 - simpleBudget at **http://localhost:8080** (configurable via `SIMPLEBUDGET_PORT`)
 - simpleTracker at **http://localhost:8081** (configurable via `SIMPLETRACKER_PORT`)
+- simpleHome at **http://localhost:8082** (configurable via `SIMPLEHOME_PORT`)
 
 ---
+
+### simpleHome
+
+The migration runner installs the `home_*` tables and functions into the
+shared database. Set `FRONTEND_APP=simplehome` for the single-frontend
+setup, or use the all-frontends setup above. The existing Supabase Auth
+instance supplies sign-in. Household access is managed in simpleHome Settings.
+
+For an existing installation, run Compose with the updated checkout so the
+migration job can apply the new SQL before serving the API. If an earlier
+migration job is still present as an exited container, recreate that job with
+`docker compose -f deploy/compose.yml up --force-recreate --no-deps migrations`,
+then check its exit status. This reuses the existing Postgres volume.
+
+The frontend image clones the remote simpleHome repository. Set
+`SIMPLEHOME_GIT_REF` to a published branch or tag when trying an unreleased
+build.
+
+To exercise household isolation, invitation access, reminders, and project deletion
+against a local test instance, run the SQL smoke check from the repository
+root. It rolls back its test records.
+
+```bash
+docker compose -f deploy/compose.yml exec -T postgres psql -U postgres -d postgres < deploy/tests/simplehome.sql
+```
 
 ## Environment Variables
 
@@ -155,10 +183,12 @@ All config lives in `deploy/.env`. Run `generate-secrets.sh` to auto-fill secret
 | `VAPID_PRIVATE_KEY` | *(empty)* | **Private/Push** | Web Push private key (used by notify worker) |
 | `VAPID_SUBJECT` | `mailto:admin@example.com` | Push | Contact email for push service operators |
 | `CHECK_INTERVAL_MS` | `900000` | Push | How often the worker checks for due items (ms) |
-| `FRONTEND_APP` | `simplebudget` | Frontend | Which app to build: `simplebudget` or `simpletracker` |
+| `FRONTEND_APP` | `simplebudget` | Frontend | App to build (`simplebudget`, `simpletracker`, or `simplehome`) |
 | `FRONTEND_PORT` | `8080` | Frontend | Port for single-app mode (`compose.frontend.yml`) |
-| `SIMPLEBUDGET_PORT` | `8080` | Frontend | simpleBudget port for both-apps mode (`compose.allfrontends.yml`) |
-| `SIMPLETRACKER_PORT` | `8081` | Frontend | simpleTracker port for both-apps mode (`compose.allfrontends.yml`) |
+| `SIMPLEBUDGET_PORT` | `8080` | Frontend | simpleBudget port for all-frontends mode (`compose.allfrontends.yml`) |
+| `SIMPLETRACKER_PORT` | `8081` | Frontend | simpleTracker port for all-frontends mode (`compose.allfrontends.yml`) |
+| `SIMPLEHOME_PORT` | `8082` | Frontend | simpleHome port for all-frontends mode |
+| `SIMPLEHOME_GIT_REF` | *(default branch)* | Frontend | Optional Git branch or tag for the simpleHome image |
 
 ---
 

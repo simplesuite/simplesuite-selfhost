@@ -1,5 +1,6 @@
 :80 {
 	root * /usr/share/caddy
+	header /config.js Cache-Control "no-cache"
 	file_server
 	try_files {path} /index.html
 }
