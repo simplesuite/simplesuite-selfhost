@@ -36,7 +36,7 @@ jobs:
       - name: Shell syntax and lint
         run: |
           sudo apt-get install -y shellcheck >/dev/null
-          shellcheck --severity=warning deploy/scripts/*.sh
+          shellcheck --severity=warning setup.sh deploy/scripts/*.sh
       - name: Validate compose files
         run: |
           cp deploy/.env.example deploy/.env
@@ -44,3 +44,29 @@ jobs:
           docker compose -f deploy/compose.yml config -q
           docker compose -f deploy/compose.yml -f deploy/compose.frontend.yml config -q
           docker compose -f deploy/compose.yml -f deploy/compose.allfrontends.yml config -q
+
+  stack-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the backend from a fresh database
+        run: |
+          cp deploy/.env.example deploy/.env
+          (cd deploy && bash scripts/generate-secrets.sh)
+          docker compose -f deploy/compose.yml up -d --wait --wait-timeout 300
+      - name: Sign up and read the profile through the API
+        run: |
+          set -eu
+          anon=$(grep '^ANON_KEY=' deploy/.env | cut -d= -f2-)
+          curl -fsS -X POST http://localhost:8000/auth/v1/signup \
+            -H "apikey: $anon" -H 'Content-Type: application/json' \
+            -d '{"email":"ci@example.com","password":"ci-password-123!"}' > /dev/null
+          token=$(curl -fsS -X POST 'http://localhost:8000/auth/v1/token?grant_type=password' \
+            -H "apikey: $anon" -H 'Content-Type: application/json' \
+            -d '{"email":"ci@example.com","password":"ci-password-123!"}' | jq -r .access_token)
+          curl -fsS http://localhost:8000/rest/v1/users \
+            -H "apikey: $anon" -H "Authorization: Bearer $token" | jq -e 'length == 1'
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose -f deploy/compose.yml logs --tail=80

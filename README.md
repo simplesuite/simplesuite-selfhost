@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/simplesuite/simplesuite-selfhost/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License" /></a>
+  <a href="https://github.com/simplesuite/simplesuite-selfhost/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License" /></a>
   <a href="https://github.com/simplesuite/simplesuite-selfhost/stargazers"><img src="https://img.shields.io/github/stars/simplesuite/simplesuite-selfhost" alt="Stars" /></a>
   <a href="https://github.com/simplesuite/simplesuite-selfhost/issues"><img src="https://img.shields.io/github/issues/simplesuite/simplesuite-selfhost" alt="Issues" /></a>
 </p>
@@ -47,6 +47,22 @@ All three apps share the same Supabase backend and sign-in. A single self-hosted
 ---
 
 ## Quick Start
+
+```bash
+git clone https://github.com/simplesuite/simplesuite-selfhost.git
+cd simplesuite-selfhost
+./setup.sh
+```
+
+`setup.sh` asks which apps to host and the public URL, creates `deploy/.env`, generates the secrets, checks for port conflicts, and starts the stack. It is safe to run again. Existing secrets are kept. For a non-interactive install:
+
+```bash
+./setup.sh --apps all --url http://localhost:8000 --yes   # or --apps backend, or --apps budget,home
+```
+
+Run `./setup.sh --help` for all options. The manual steps follow if you prefer to run each command yourself.
+
+### Manual setup
 
 ```bash
 # 1. Clone this repo
@@ -195,12 +211,14 @@ All config lives in `deploy/.env`. Run `generate-secrets.sh` to auto-fill secret
 | `SERVICE_ROLE_KEY` | *(generated)* | **Private** | Elevated JWT — bypasses RLS |
 | `JWT_SECRET` | *(generated)* | **Private** | Signs all JWTs |
 | `POSTGRES_PASSWORD` | *(generated)* | **Private** | Database password |
-| `DASHBOARD_USERNAME` | `admin` | Optional | Studio dashboard username |
-| `DASHBOARD_PASSWORD` | *(generated)* | Optional | Studio dashboard password |
 | `VAPID_PUBLIC_KEY` | *(empty)* | Push | Web Push public key (injected into frontend) |
 | `VAPID_PRIVATE_KEY` | *(empty)* | **Private/Push** | Web Push private key (used by notify worker) |
 | `VAPID_SUBJECT` | `mailto:admin@example.com` | Push | Contact email for push service operators |
 | `CHECK_INTERVAL_MS` | `900000` | Push | How often the worker checks for due items (ms) |
+| `POSTGRES_PORT` | `5432` | Network | Host port for Postgres (change it if 5432 is taken) |
+| `POSTGRES_BIND` | `127.0.0.1` | Network | Interface Postgres is published on |
+| `DISABLE_SIGNUP` | `false` | Auth | Set to `true` to stop new accounts being created |
+| `MAILER_AUTOCONFIRM` | `true` | Auth | Confirm new accounts without email verification |
 | `FRONTEND_APP` | `simplebudget` | Frontend | App to build (`simplebudget`, `simpletracker`, or `simplehome`) |
 | `FRONTEND_PORT` | `8080` | Frontend | Port for single-app mode (`compose.frontend.yml`) |
 | `SIMPLEBUDGET_PORT` | `8080` | Frontend | simpleBudget port for all-frontends mode (`compose.allfrontends.yml`) |
@@ -245,7 +263,7 @@ Connect with pgAdmin or any Postgres client:
 ## Updating
 
 ```bash
-git pull origin main
+git pull origin master
 
 # Backend-only
 docker compose -f deploy/compose.yml down
