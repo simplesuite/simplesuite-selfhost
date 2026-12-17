@@ -145,6 +145,10 @@ case ${#selected[@]} in
   0) ;;
   1)
     env_set FRONTEND_APP "${selected[0]}"
+    if [ -z "$(env_get FRONTEND_VERSION)" ]; then
+      app_version=$(env_get "$(echo "${selected[0]}" | tr '[:lower:]' '[:upper:]')_VERSION")
+      env_set FRONTEND_VERSION "${app_version:-latest}"
+    fi
     compose+=(-f "$DEPLOY_DIR/compose.frontend.yml")
     [ "$build" -eq 1 ] && compose+=(-f "$DEPLOY_DIR/compose.build.yml")
     port=$(env_get FRONTEND_PORT)

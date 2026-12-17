@@ -10,11 +10,11 @@
 #   simpleTracker: SIMPLETRACKER_PORT (default 8081)
 #   simpleHome: SIMPLEHOME_PORT (default 8082)
 # Versions (configurable via .env): SIMPLEBUDGET_VERSION, SIMPLETRACKER_VERSION,
-# SIMPLEHOME_VERSION (default edge).
+# SIMPLEHOME_VERSION. Defaults are the releases tested with these migrations.
 
 services:
   frontend-simplebudget:
-    image: ghcr.io/simplesuite/simplebudget:${SIMPLEBUDGET_VERSION:-edge}
+    image: ghcr.io/simplesuite/simplebudget:${SIMPLEBUDGET_VERSION:-2.1.0}
     environment:
       - SUPABASE_PUBLIC_URL=${SUPABASE_PUBLIC_URL}
       - ANON_KEY=${ANON_KEY}
@@ -27,7 +27,7 @@ services:
     restart: unless-stopped
 
   frontend-simpletracker:
-    image: ghcr.io/simplesuite/simpletracker:${SIMPLETRACKER_VERSION:-edge}
+    image: ghcr.io/simplesuite/simpletracker:${SIMPLETRACKER_VERSION:-1.2.0}
     environment:
       - SUPABASE_PUBLIC_URL=${SUPABASE_PUBLIC_URL}
       - ANON_KEY=${ANON_KEY}
@@ -40,7 +40,7 @@ services:
     restart: unless-stopped
 
   frontend-simplehome:
-    image: ghcr.io/simplesuite/simplehome:${SIMPLEHOME_VERSION:-edge}
+    image: ghcr.io/simplesuite/simplehome:${SIMPLEHOME_VERSION:-1.0.0}
     environment:
       - SUPABASE_PUBLIC_URL=${SUPABASE_PUBLIC_URL}
       - ANON_KEY=${ANON_KEY}
