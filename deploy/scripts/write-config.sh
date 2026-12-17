@@ -23,15 +23,17 @@ fi
 nl='
 '
 cr=$(printf '\r')
-for name in SUPABASE_PUBLIC_URL ANON_KEY VAPID_PUBLIC_KEY; do
-  eval "value=\${$name:-}"
-  case "$value" in
+check_value() {
+  case "$2" in
     *\"*|*\\*|*"$nl"*|*"$cr"*)
-      echo "Error: $name contains a quote, backslash or newline" >&2
+      echo "Error: $1 contains a quote, backslash or newline" >&2
       exit 1
       ;;
   esac
-done
+}
+check_value SUPABASE_PUBLIC_URL "$SUPABASE_PUBLIC_URL"
+check_value ANON_KEY "$ANON_KEY"
+check_value VAPID_PUBLIC_KEY "${VAPID_PUBLIC_KEY:-}"
 
 # --- Generate config.js ---
 
