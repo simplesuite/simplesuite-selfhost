@@ -23,14 +23,16 @@ RUN case "$FRONTEND_APP" in \
     git clone --depth 1 "$@" "https://github.com/simplesuite/$FRONTEND_APP.git" .
 
 # Install dependencies and build into /out.
-# simpleTracker is a pnpm monorepo; the other apps use npm.
+# simpleTracker is a pnpm monorepo; the other apps use npm. simpleBudget
+# outputs to build/, the others to dist/.
 RUN if [ "$FRONTEND_APP" = "simpletracker" ]; then \
       corepack enable && \
       pnpm install --frozen-lockfile && \
       pnpm --filter @simpletracker/web build && \
       cp -r apps/web/dist /out; \
     else \
-      npm ci && npm run build && cp -r dist /out; \
+      npm ci && npm run build && \
+      if [ -d build ]; then cp -r build /out; else cp -r dist /out; fi; \
     fi
 
 # Stage 2: Serve with Caddy
