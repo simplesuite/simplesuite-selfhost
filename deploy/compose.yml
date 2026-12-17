@@ -22,8 +22,12 @@ services:
 
   migrations:
     image: postgres:15-alpine
+    # Wait for GoTrue so it has created its auth tables (auth.users.email_confirmed_at,
+    # auth.sessions, ...) before app migrations reference them.
     depends_on:
       postgres:
+        condition: service_healthy
+      gotrue:
         condition: service_healthy
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -52,8 +56,8 @@ services:
   gotrue:
     image: supabase/gotrue:v2.186.0
     depends_on:
-      migrations:
-        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
     environment:
       GOTRUE_API_HOST: "0.0.0.0"
       GOTRUE_API_PORT: "9999"
