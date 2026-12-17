@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm ci && npm run build
+        working-directory: notify-worker
+
+  compose-and-scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax and lint
+        run: |
+          sudo apt-get install -y shellcheck >/dev/null
+          shellcheck --severity=warning deploy/scripts/*.sh
+      - name: Validate compose files
+        run: |
+          cp deploy/.env.example deploy/.env
+          (cd deploy && bash scripts/generate-secrets.sh)
+          docker compose -f deploy/compose.yml config -q
+          docker compose -f deploy/compose.yml -f deploy/compose.frontend.yml config -q
+          docker compose -f deploy/compose.yml -f deploy/compose.allfrontends.yml config -q
