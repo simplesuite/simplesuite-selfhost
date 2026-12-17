@@ -5,19 +5,17 @@
 #   FRONTEND_APP=simplebudget  (default)
 #   FRONTEND_APP=simpletracker
 #   FRONTEND_APP=simplehome
+#
+# Pulls ghcr.io/simplesuite/<app>:<FRONTEND_VERSION>. To build from source
+# instead, add -f deploy/compose.build.yml.
 
 services:
   frontend:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        FRONTEND_APP: ${FRONTEND_APP:-simplebudget}
-        FRONTEND_GIT_REF: ${FRONTEND_GIT_REF:-}
-        SIMPLEHOME_GIT_REF: ${SIMPLEHOME_GIT_REF:-}
+    image: ghcr.io/simplesuite/${FRONTEND_APP:-simplebudget}:${FRONTEND_VERSION:-latest}
     environment:
       - SUPABASE_PUBLIC_URL=${SUPABASE_PUBLIC_URL}
       - ANON_KEY=${ANON_KEY}
+      - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY:-}
     ports:
       - "${FRONTEND_PORT:-8080}:80"
     depends_on:

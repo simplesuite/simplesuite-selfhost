@@ -1,23 +1,24 @@
 # SimpleSuite Self-Hosting - All Frontends
 # Usage: docker compose -f deploy/compose.yml -f deploy/compose.allfrontends.yml up -d
 #
-# Hosts simpleBudget, simpleTracker, and simpleHome.
+# Hosts simpleBudget, simpleTracker, and simpleHome from the published images
+# ghcr.io/simplesuite/<app>:<version>. To build from source instead, add
+# -f deploy/compose.allfrontends.build.yml.
+#
 # Ports (configurable via .env):
 #   simpleBudget: SIMPLEBUDGET_PORT (default 8080)
 #   simpleTracker: SIMPLETRACKER_PORT (default 8081)
 #   simpleHome: SIMPLEHOME_PORT (default 8082)
+# Versions (configurable via .env): SIMPLEBUDGET_VERSION, SIMPLETRACKER_VERSION,
+# SIMPLEHOME_VERSION. Defaults are the releases tested with these migrations.
 
 services:
   frontend-simplebudget:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        FRONTEND_APP: simplebudget
-        FRONTEND_GIT_REF: ${SIMPLEBUDGET_GIT_REF:-}
+    image: ghcr.io/simplesuite/simplebudget:${SIMPLEBUDGET_VERSION:-2.1.0}
     environment:
       - SUPABASE_PUBLIC_URL=${SUPABASE_PUBLIC_URL}
       - ANON_KEY=${ANON_KEY}
+      - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY:-}
     ports:
       - "${SIMPLEBUDGET_PORT:-8080}:80"
     depends_on:
@@ -26,15 +27,11 @@ services:
     restart: unless-stopped
 
   frontend-simpletracker:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        FRONTEND_APP: simpletracker
-        FRONTEND_GIT_REF: ${SIMPLETRACKER_GIT_REF:-}
+    image: ghcr.io/simplesuite/simpletracker:${SIMPLETRACKER_VERSION:-1.2.0}
     environment:
       - SUPABASE_PUBLIC_URL=${SUPABASE_PUBLIC_URL}
       - ANON_KEY=${ANON_KEY}
+      - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY:-}
     ports:
       - "${SIMPLETRACKER_PORT:-8081}:80"
     depends_on:
@@ -43,15 +40,11 @@ services:
     restart: unless-stopped
 
   frontend-simplehome:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        FRONTEND_APP: simplehome
-        FRONTEND_GIT_REF: ${SIMPLEHOME_GIT_REF:-}
+    image: ghcr.io/simplesuite/simplehome:${SIMPLEHOME_VERSION:-1.0.0}
     environment:
       - SUPABASE_PUBLIC_URL=${SUPABASE_PUBLIC_URL}
       - ANON_KEY=${ANON_KEY}
+      - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY:-}
     ports:
       - "${SIMPLEHOME_PORT:-8082}:80"
     depends_on:
