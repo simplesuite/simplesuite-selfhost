@@ -9,6 +9,7 @@
 # Options:
 #   --apps LIST   backend | all | comma-separated budget,tracker,home
 #   --url URL     public URL of the API gateway (default http://localhost:8000)
+#   --build       build the frontends from source instead of pulling images
 #   --no-start    write the configuration but do not start the containers
 #   -y, --yes     accept defaults without prompting
 #   -h, --help    show this help
@@ -21,15 +22,17 @@ ENV_FILE="$DEPLOY_DIR/.env"
 apps=""
 url=""
 start=1
+build=0
 assume_yes=0
 
-usage() { sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { echo "Error: $*" >&2; exit 1; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --apps) [ $# -ge 2 ] || die "--apps needs a value"; apps="$2"; shift 2 ;;
     --url) [ $# -ge 2 ] || die "--url needs a value"; url="$2"; shift 2 ;;
+    --build) build=1; shift ;;
     --no-start) start=0; shift ;;
     -y|--yes) assume_yes=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -143,12 +146,14 @@ case ${#selected[@]} in
   1)
     env_set FRONTEND_APP "${selected[0]}"
     compose+=(-f "$DEPLOY_DIR/compose.frontend.yml")
+    [ "$build" -eq 1 ] && compose+=(-f "$DEPLOY_DIR/compose.build.yml")
     port=$(env_get FRONTEND_PORT)
     urls+=("${selected[0]}: http://localhost:${port:-8080}")
     ports+=("${port:-8080}")
     ;;
   *)
     compose+=(-f "$DEPLOY_DIR/compose.allfrontends.yml")
+    [ "$build" -eq 1 ] && compose+=(-f "$DEPLOY_DIR/compose.allfrontends.build.yml")
     for app in "${selected[@]}"; do
       services+=("frontend-$app")
       upper=$(echo "$app" | tr '[:lower:]' '[:upper:]')
@@ -182,7 +187,7 @@ fi
 if [ "$start" -eq 0 ]; then
   echo
   echo "Configuration written. Start the stack with:"
-  echo "  ${compose[*]} up -d --build ${services[*]-}"
+  echo "  ${compose[*]} up -d ${services[*]-}"
   exit 0
 fi
 
@@ -190,7 +195,9 @@ fi
 
 echo
 echo "Starting SimpleSuite (the first run downloads images and can take a few minutes)..."
-if ! "${compose[@]}" up -d --build --wait --wait-timeout 600 ${services[@]+"${services[@]}"}; then
+up_args=(up -d --wait --wait-timeout 600)
+[ "$build" -eq 1 ] && up_args+=(--build)
+if ! "${compose[@]}" "${up_args[@]}" ${services[@]+"${services[@]}"}; then
   echo "Startup failed. Recent logs:" >&2
   "${compose[@]}" logs --tail=40 >&2
   exit 1

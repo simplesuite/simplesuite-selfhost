@@ -141,7 +141,9 @@ docker compose -f deploy/compose.yml -f deploy/compose.frontend.yml up -d
 
 Open **http://localhost:8080** in your browser.
 
-The frontend container clones the latest source from the selected app's repo, builds it, and serves it via Caddy. The `config.js` is auto-generated from your `.env` values at container startup — no manual configuration needed.
+The frontend runs the published image `ghcr.io/simplesuite/<app>:<version>`, which serves the built app with Caddy. The `config.js` is auto-generated from your `.env` values at container startup — no manual configuration needed. Set `FRONTEND_VERSION` (or `SIMPLEBUDGET_VERSION`, `SIMPLETRACKER_VERSION`, `SIMPLEHOME_VERSION` for all-frontends mode) to a release such as `1.2.3` to pin a version. The default, `edge`, follows the newest commit.
+
+To build from source instead (for example to test an unreleased branch), add `-f deploy/compose.build.yml` (or `-f deploy/compose.allfrontends.build.yml`) and use `up -d --build`. `FRONTEND_GIT_REF` and the per-app `*_GIT_REF` variables select the branch or tag.
 
 ### Hosting All Frontends
 
@@ -174,9 +176,8 @@ migration job is still present as an exited container, recreate that job with
 `docker compose -f deploy/compose.yml up --force-recreate --no-deps migrations`,
 then check its exit status. This reuses the existing Postgres volume.
 
-The frontend image clones the remote simpleHome repository. Set
-`SIMPLEHOME_GIT_REF` to a published branch or tag when trying an unreleased
-build.
+The simpleHome frontend is the published `ghcr.io/simplesuite/simplehome` image. To try an unreleased
+branch, build from source with the build override and set `SIMPLEHOME_GIT_REF`.
 
 To exercise household isolation, invitation access, reminders, and project deletion
 against a local test instance, run the SQL smoke check from the repository
@@ -224,8 +225,10 @@ All config lives in `deploy/.env`. Run `generate-secrets.sh` to auto-fill secret
 | `SIMPLEBUDGET_PORT` | `8080` | Frontend | simpleBudget port for all-frontends mode (`compose.allfrontends.yml`) |
 | `SIMPLETRACKER_PORT` | `8081` | Frontend | simpleTracker port for all-frontends mode (`compose.allfrontends.yml`) |
 | `SIMPLEHOME_PORT` | `8082` | Frontend | simpleHome port for all-frontends mode |
-| `FRONTEND_GIT_REF` | *(default branch)* | Frontend | Optional Git branch or tag to build in single-app mode |
-| `SIMPLEHOME_GIT_REF` | *(default branch)* | Frontend | Optional Git branch or tag for the simpleHome image |
+| `FRONTEND_VERSION` | `edge` | Frontend | Image version for single-app mode (a release like `1.2.3`, `latest` or `edge`) |
+| `SIMPLEBUDGET_VERSION`, `SIMPLETRACKER_VERSION`, `SIMPLEHOME_VERSION` | `edge` | Frontend | Image versions for all-frontends mode |
+| `FRONTEND_GIT_REF` | *(default branch)* | Build | Branch or tag to build in single-app mode with `compose.build.yml` |
+| `SIMPLEBUDGET_GIT_REF`, `SIMPLETRACKER_GIT_REF`, `SIMPLEHOME_GIT_REF` | *(default branch)* | Build | Branch or tag per app when building from source in all-frontends mode |
 
 ---
 
@@ -242,7 +245,7 @@ All config lives in `deploy/.env`. Run `generate-secrets.sh` to auto-fill secret
 - The frontend container only receives `SUPABASE_PUBLIC_URL` and `ANON_KEY`.
 - Postgres is published on `127.0.0.1` only (`POSTGRES_BIND`). Set it to `0.0.0.0` only if you need remote database access.
 - By default anyone who can reach the instance can sign up, and accounts are confirmed without email verification (`DISABLE_SIGNUP=false`, `MAILER_AUTOCONFIRM=true`). Before exposing it beyond your LAN, put it behind HTTPS and either set `DISABLE_SIGNUP=true` once your accounts exist or configure SMTP and set `MAILER_AUTOCONFIRM=false`.
-- Frontend images are built from each app's default branch. Set `FRONTEND_GIT_REF` (or `SIMPLEBUDGET_GIT_REF`, `SIMPLETRACKER_GIT_REF`, `SIMPLEHOME_GIT_REF` in all-frontends mode) to a tag so the frontend matches your migrations.
+- Frontend images default to `edge`, the newest commit. Set `FRONTEND_VERSION` (or the per-app `*_VERSION` variables) to a release so the frontend matches your migrations.
 
 ---
 
@@ -269,9 +272,10 @@ git pull origin master
 docker compose -f deploy/compose.yml down
 docker compose -f deploy/compose.yml up -d
 
-# Full stack (rebuilds frontend with latest source)
+# Full stack (pulls the current frontend image for your chosen version)
 docker compose -f deploy/compose.yml -f deploy/compose.frontend.yml down
-docker compose -f deploy/compose.yml -f deploy/compose.frontend.yml up -d --build
+docker compose -f deploy/compose.yml -f deploy/compose.frontend.yml pull
+docker compose -f deploy/compose.yml -f deploy/compose.frontend.yml up -d
 ```
 
 Migrations run automatically on every startup.
@@ -318,7 +322,7 @@ Then restart the stack:
 
 ```bash
 docker compose -f deploy/compose.yml down
-docker compose -f deploy/compose.yml up -d --build
+docker compose -f deploy/compose.yml up -d --build notify-worker
 ```
 
 The `notify-worker` service starts automatically alongside the rest of the backend. The VAPID public key is injected into the frontend's `config.js` at container startup.

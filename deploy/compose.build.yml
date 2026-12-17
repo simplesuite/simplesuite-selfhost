@@ -1,0 +1,14 @@
+# Build the single frontend from source instead of pulling a published image.
+# Usage: docker compose -f deploy/compose.yml -f deploy/compose.frontend.yml \
+#          -f deploy/compose.build.yml up -d --build
+#
+# FRONTEND_GIT_REF selects a branch or tag (default: the repository default branch).
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        FRONTEND_APP: ${FRONTEND_APP:-simplebudget}
+        FRONTEND_GIT_REF: ${FRONTEND_GIT_REF:-}
