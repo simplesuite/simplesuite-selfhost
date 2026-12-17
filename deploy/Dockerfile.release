@@ -1,0 +1,30 @@
+# Release image: builds an app from source supplied as the named build context
+# "src" (the app repository checked out by its release workflow) and serves it
+# with Caddy. Build with:
+#
+#   docker buildx build -f deploy/Dockerfile.release \
+#     --build-arg FRONTEND_APP=simplehome \
+#     --build-context src=../simplehome deploy
+#
+# The result is the same as deploy/Dockerfile, which clones the source instead.
+
+# The static build runs on the builder's own architecture, so multi-platform
+# images do not need emulation. Only the small Caddy stage differs per platform.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
+
+ARG FRONTEND_APP
+
+WORKDIR /app
+COPY --from=src . .
+COPY scripts/build-frontend.sh /usr/local/bin/build-frontend.sh
+RUN sh /usr/local/bin/build-frontend.sh
+
+FROM caddy:2-alpine
+
+COPY --from=build /out /usr/share/caddy
+COPY Caddyfile /etc/caddy/Caddyfile
+COPY scripts/write-config.sh /usr/local/bin/write-config.sh
+RUN chmod +x /usr/local/bin/write-config.sh
+
+# Generate config.js at startup, then start Caddy
+CMD ["sh", "-c", "/usr/local/bin/write-config.sh && caddy run --config /etc/caddy/Caddyfile"]

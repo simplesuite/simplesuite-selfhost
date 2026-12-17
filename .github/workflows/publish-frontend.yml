@@ -1,0 +1,91 @@
+# Reusable workflow: builds a SimpleSuite frontend image and publishes it to
+# GitHub Container Registry. Each app repository calls it from its own workflow:
+#
+#   jobs:
+#     publish:
+#       uses: simplesuite/simplesuite-selfhost/.github/workflows/publish-frontend.yml@master
+#       with:
+#         app: simplebudget
+#       permissions:
+#         contents: read
+#         packages: write
+#
+# Tags: a release v1.2.3 publishes 1.2.3, 1.2 and (for non-prereleases) latest.
+# A push to the default branch publishes edge.
+name: Publish frontend image
+
+on:
+  workflow_call:
+    inputs:
+      app:
+        description: simplebudget, simpletracker or simplehome
+        required: true
+        type: string
+      platforms:
+        description: Platforms to build
+        required: false
+        type: string
+        default: linux/amd64,linux/arm64
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check the app name
+        env:
+          APP: ${{ inputs.app }}
+        run: |
+          case "$APP" in
+            simplebudget|simpletracker|simplehome) ;;
+            *) echo "Unknown app: $APP" >&2; exit 1 ;;
+          esac
+
+      - name: Check out the app
+        uses: actions/checkout@v4
+        with:
+          path: app
+
+      - name: Check out the self-host build files
+        uses: actions/checkout@v4
+        with:
+          repository: simplesuite/simplesuite-selfhost
+          ref: master
+          path: selfhost
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Work out tags and labels
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/simplesuite/${{ inputs.app }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ github.event_name == 'release' && !github.event.release.prerelease }}
+            type=edge,branch=${{ github.event.repository.default_branch }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: selfhost/deploy
+          file: selfhost/deploy/Dockerfile.release
+          build-contexts: src=./app
+          build-args: FRONTEND_APP=${{ inputs.app }}
+          platforms: ${{ inputs.platforms }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ inputs.app }}
+          cache-to: type=gha,mode=max,scope=${{ inputs.app }}
