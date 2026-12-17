@@ -107,16 +107,6 @@ else
   existing_keys+=("JWT_SECRET")
 fi
 
-# Generate DASHBOARD_PASSWORD
-current_value=$(get_env_value "DASHBOARD_PASSWORD")
-if [ -z "$current_value" ]; then
-  new_value=$(generate_random_password)
-  set_env_value "DASHBOARD_PASSWORD" "$new_value"
-  generated_keys+=("DASHBOARD_PASSWORD")
-else
-  existing_keys+=("DASHBOARD_PASSWORD")
-fi
-
 # Read JWT_SECRET for JWT generation (may have just been generated)
 jwt_secret=$(get_env_value "JWT_SECRET")
 
