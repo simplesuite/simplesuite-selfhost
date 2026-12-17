@@ -13,6 +13,7 @@ services:
       dockerfile: Dockerfile
       args:
         FRONTEND_APP: ${FRONTEND_APP:-simplebudget}
+        FRONTEND_GIT_REF: ${FRONTEND_GIT_REF:-}
         SIMPLEHOME_GIT_REF: ${SIMPLEHOME_GIT_REF:-}
     environment:
       - SUPABASE_PUBLIC_URL=${SUPABASE_PUBLIC_URL}

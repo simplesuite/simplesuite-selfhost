@@ -1,6 +1,6 @@
 #!/bin/bash
 # generate-secrets.sh
-# Populates missing secret values in the .env file for SimpleBudget self-hosting.
+# Populates missing secret values in the .env file for SimpleSuite self-hosting.
 # Usage: ./deploy/scripts/generate-secrets.sh
 # Run from the directory containing the .env file.
 

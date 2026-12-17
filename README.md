@@ -206,6 +206,7 @@ All config lives in `deploy/.env`. Run `generate-secrets.sh` to auto-fill secret
 | `SIMPLEBUDGET_PORT` | `8080` | Frontend | simpleBudget port for all-frontends mode (`compose.allfrontends.yml`) |
 | `SIMPLETRACKER_PORT` | `8081` | Frontend | simpleTracker port for all-frontends mode (`compose.allfrontends.yml`) |
 | `SIMPLEHOME_PORT` | `8082` | Frontend | simpleHome port for all-frontends mode |
+| `FRONTEND_GIT_REF` | *(default branch)* | Frontend | Optional Git branch or tag to build in single-app mode |
 | `SIMPLEHOME_GIT_REF` | *(default branch)* | Frontend | Optional Git branch or tag for the simpleHome image |
 
 ---
@@ -221,6 +222,9 @@ All config lives in `deploy/.env`. Run `generate-secrets.sh` to auto-fill secret
 
 - `deploy/.env` is in `.gitignore` — never commit it.
 - The frontend container only receives `SUPABASE_PUBLIC_URL` and `ANON_KEY`.
+- Postgres is published on `127.0.0.1` only (`POSTGRES_BIND`). Set it to `0.0.0.0` only if you need remote database access.
+- By default anyone who can reach the instance can sign up, and accounts are confirmed without email verification (`DISABLE_SIGNUP=false`, `MAILER_AUTOCONFIRM=true`). Before exposing it beyond your LAN, put it behind HTTPS and either set `DISABLE_SIGNUP=true` once your accounts exist or configure SMTP and set `MAILER_AUTOCONFIRM=false`.
+- Frontend images are built from each app's default branch. Set `FRONTEND_GIT_REF` (or `SIMPLEBUDGET_GIT_REF`, `SIMPLETRACKER_GIT_REF`, `SIMPLEHOME_GIT_REF` in all-frontends mode) to a tag so the frontend matches your migrations.
 
 ---
 
