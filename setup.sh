@@ -23,7 +23,7 @@ url=""
 start=1
 assume_yes=0
 
-usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { echo "Error: $*" >&2; exit 1; }
 
 while [ $# -gt 0 ]; do

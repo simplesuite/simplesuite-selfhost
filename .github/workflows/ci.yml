@@ -36,7 +36,7 @@ jobs:
       - name: Shell syntax and lint
         run: |
           sudo apt-get install -y shellcheck >/dev/null
-          shellcheck --severity=warning deploy/scripts/*.sh
+          shellcheck --severity=warning setup.sh deploy/scripts/*.sh
       - name: Validate compose files
         run: |
           cp deploy/.env.example deploy/.env
