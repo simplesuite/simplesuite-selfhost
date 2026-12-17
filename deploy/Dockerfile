@@ -1,5 +1,5 @@
 # Stage 1: Build the React application from the frontend repo
-FROM node:22-alpine AS build
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 
 RUN apk add --no-cache git
 
@@ -23,17 +23,8 @@ RUN case "$FRONTEND_APP" in \
     git clone --depth 1 "$@" "https://github.com/simplesuite/$FRONTEND_APP.git" .
 
 # Install dependencies and build into /out.
-# simpleTracker is a pnpm monorepo; the other apps use npm. simpleBudget
-# outputs to build/, the others to dist/.
-RUN if [ "$FRONTEND_APP" = "simpletracker" ]; then \
-      corepack enable && \
-      pnpm install --frozen-lockfile && \
-      pnpm --filter @simpletracker/web build && \
-      cp -r apps/web/dist /out; \
-    else \
-      npm ci && npm run build && \
-      if [ -d build ]; then cp -r build /out; else cp -r dist /out; fi; \
-    fi
+COPY scripts/build-frontend.sh /usr/local/bin/build-frontend.sh
+RUN sh /usr/local/bin/build-frontend.sh
 
 # Stage 2: Serve with Caddy
 FROM caddy:2-alpine
