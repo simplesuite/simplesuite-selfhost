@@ -26,13 +26,12 @@ Self-host simpleBudget, simpleTracker, and simpleHome for budgeting, task tracki
 
 ---
 
-## An Open-Source Alternative To
+## Why Self-Host?
 
-- Supabase Cloud (managed)
-- Firebase
-- Appwrite
-- PocketBase
-- Hosted YNAB / Todoist / Notion backends
+- **Your data stays with you.** The database, accounts, and files run on hardware you control.
+- **Every feature is free.** The Pro features of the hosted apps are unlocked on a self-hosted backend.
+- **One backend for the whole suite.** simpleBudget, simpleTracker, and simpleHome share one database and one sign-in.
+- **Use the hosted apps or your own.** Run only the backend and connect the hosted frontends, or serve the frontends yourself.
 
 ## Supported Apps
 
