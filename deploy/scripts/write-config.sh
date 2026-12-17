@@ -18,6 +18,23 @@ if [ -z "${ANON_KEY:-}" ]; then
   exit 1
 fi
 
+# Values are written into a JavaScript string literal, so reject characters
+# that would break out of it.
+nl='
+'
+cr=$(printf '\r')
+check_value() {
+  case "$2" in
+    *\"*|*\\*|*"$nl"*|*"$cr"*)
+      echo "Error: $1 contains a quote, backslash or newline" >&2
+      exit 1
+      ;;
+  esac
+}
+check_value SUPABASE_PUBLIC_URL "$SUPABASE_PUBLIC_URL"
+check_value ANON_KEY "$ANON_KEY"
+check_value VAPID_PUBLIC_KEY "${VAPID_PUBLIC_KEY:-}"
+
 # --- Generate config.js ---
 
 cat > /usr/share/caddy/config.js <<EOF

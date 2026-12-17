@@ -1,6 +1,12 @@
 :80 {
 	root * /usr/share/caddy
 	header /config.js Cache-Control "no-cache"
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
 	file_server
 	try_files {path} /index.html
 }

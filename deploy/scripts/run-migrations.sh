@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-# Migration Runner for SimpleBudget Self-Hosting
+# Migration Runner for SimpleSuite Self-Hosting
 # Applies SQL migrations from /migrations/ to Postgres in lexicographic order.
 # Tracks applied migrations in the app_schema_migrations table.
 
