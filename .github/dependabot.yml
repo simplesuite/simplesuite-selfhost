@@ -14,6 +14,10 @@ updates:
     groups:
       docker:
         update-types: [minor, patch]
+    ignore:
+      # Odd-numbered Node releases never become LTS. Stay on an even-numbered line.
+      - dependency-name: "node"
+        versions: ["25.x", "27.x"]
   - package-ecosystem: docker
     directory: /notify-worker
     schedule:
@@ -21,6 +25,10 @@ updates:
     groups:
       docker:
         update-types: [minor, patch]
+    ignore:
+      # Odd-numbered Node releases never become LTS. Stay on an even-numbered line.
+      - dependency-name: "node"
+        versions: ["25.x", "27.x"]
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -28,6 +36,10 @@ updates:
     groups:
       npm:
         update-types: [minor, patch]
+    ignore:
+      # CI and the runtime use Node 22, so keep the Node type definitions on 22.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /notify-worker
     schedule:
@@ -35,3 +47,7 @@ updates:
     groups:
       npm:
         update-types: [minor, patch]
+    ignore:
+      # CI and the runtime use Node 22, so keep the Node type definitions on 22.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
