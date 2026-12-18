@@ -225,7 +225,7 @@ All config lives in `deploy/.env`. Run `generate-secrets.sh` to auto-fill secret
 | `SIMPLETRACKER_PORT` | `8081` | Frontend | simpleTracker port for all-frontends mode (`compose.allfrontends.yml`) |
 | `SIMPLEHOME_PORT` | `8082` | Frontend | simpleHome port for all-frontends mode |
 | `FRONTEND_VERSION` | *(tested release for the app, written by `setup.sh`; `latest` if empty)* | Frontend | Image version for single-app mode (a release like `1.2.3`, `latest` or `edge`) |
-| `SIMPLEBUDGET_VERSION`, `SIMPLETRACKER_VERSION`, `SIMPLEHOME_VERSION` | `2.1.0`, `1.2.0`, `1.0.0` | Frontend | Image versions for all-frontends mode |
+| `SIMPLEBUDGET_VERSION`, `SIMPLETRACKER_VERSION`, `SIMPLEHOME_VERSION` | `2.1.1`, `1.2.0`, `1.0.0` | Frontend | Image versions for all-frontends mode |
 | `FRONTEND_GIT_REF` | *(default branch)* | Build | Branch or tag to build in single-app mode with `compose.build.yml` |
 | `SIMPLEBUDGET_GIT_REF`, `SIMPLETRACKER_GIT_REF`, `SIMPLEHOME_GIT_REF` | *(default branch)* | Build | Branch or tag per app when building from source in all-frontends mode |
 
