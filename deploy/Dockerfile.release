@@ -10,7 +10,7 @@
 
 # The static build runs on the builder's own architecture, so multi-platform
 # images do not need emulation. Only the small Caddy stage differs per platform.
-FROM --platform=$BUILDPLATFORM node:22-alpine AS build
+FROM --platform=$BUILDPLATFORM node:25-alpine AS build
 
 ARG FRONTEND_APP
 
