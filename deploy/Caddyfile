@@ -5,6 +5,26 @@
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY
 		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+
+		# HSTS: this Caddy serves plain http on :80 behind whatever TLS terminator
+		# the operator runs. Browsers ignore Strict-Transport-Security received over
+		# http, so LAN http access is unaffected; behind https it takes effect.
+		# No includeSubDomains/preload: those are the operator's call.
+		Strict-Transport-Security "max-age=31536000"
+
+		# CSP. One Caddyfile serves simplebudget, simplehome and simpletracker.
+		# script-src allows no 'unsafe-inline'. The sha256 values are the inline
+		# theme-flash script in each app's built index.html:
+		#   simplebudget and simpletracker (identical): TTltY6b4...
+		#   simplehome:                                 grqQ6kVy...
+		# COUPLING: if an app edits that inline script (even whitespace), its hash
+		# changes and the script is blocked (page still loads, with a theme flash).
+		# Regenerate with deploy/tests/check-headers.sh's hash check, or have the app
+		# move the script to an external file and drop the hash.
+		# connect-src is open to http(s)/ws(s) because the Supabase/Kong API is on
+		# another origin or port, chosen by the operator in config.js.
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-TTltY6b4zdYyQPT1HW9C/PjHkQdpsEL6W6KDoIrQiVk=' 'sha256-grqQ6kVytZ3vFc6ayOws/0PbBFj7uO/eHkWiPU8NoNc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' http: https: ws: wss:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		-Server
 	}
 	file_server
