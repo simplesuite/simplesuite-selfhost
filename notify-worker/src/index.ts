@@ -13,7 +13,7 @@
  * Works identically for self-hosted (Docker) and Supabase Cloud deployments.
  */
 
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import { allowedPushEndpoint } from './pushEndpoint.js';
 import { fetchSubscriptions, fetchTasksDue, fetchTransactionsDue, removeSubscription, markNotified } from './queries.js';
 import { buildTrackerPayload, buildBudgetPayload } from './payloads.js';
