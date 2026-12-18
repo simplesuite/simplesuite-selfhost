@@ -11,7 +11,7 @@
     },
     "devDependencies": {
         "fast-check": "^4.11.0",
-        "jsdom": "^25.0.0",
+        "jsdom": "^31.3.0",
         "typescript": "^7.0.2",
         "vite": "^8.4.4",
         "vitest": "^5.1.2"
