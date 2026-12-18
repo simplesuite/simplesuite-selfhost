@@ -15,9 +15,16 @@ case "${FRONTEND_APP:-}" in
     cp -R apps/web/dist /out
     ;;
   simplebudget|simplehome)
-    # simpleBudget outputs to build/, simpleHome to dist/.
-    npm ci
-    npm run build
+    # simpleBudget outputs to build/, simpleHome to dist/. Use whichever package
+    # manager the app's lockfile belongs to.
+    if [ -f pnpm-lock.yaml ]; then
+      corepack enable
+      pnpm install --frozen-lockfile
+      pnpm run build
+    else
+      npm ci
+      npm run build
+    fi
     if [ -d build ]; then cp -R build /out; else cp -R dist /out; fi
     ;;
   *)
