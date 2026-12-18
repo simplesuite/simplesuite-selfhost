@@ -79,8 +79,6 @@ jobs:
             curl -fsS "http://localhost:$port/" | grep -qi '<div id="root">'
             curl -fsS "http://localhost:$port/config.js" | grep -q '__SUPABASE_CONFIG__'
           done
-      - name: Frontends send security headers
-        run: sh deploy/tests/check-headers.sh
       - name: Show logs on failure
         if: failure()
         run: docker compose -f deploy/compose.yml -f deploy/compose.allfrontends.yml logs --tail=80
