@@ -1,5 +1,5 @@
 # Stage 1: Build the React application from the frontend repo
-FROM --platform=$BUILDPLATFORM node:22-alpine AS build
+FROM --platform=$BUILDPLATFORM node:26-alpine AS build
 
 RUN apk add --no-cache git
 
